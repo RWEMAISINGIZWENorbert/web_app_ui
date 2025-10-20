@@ -251,7 +251,10 @@ class _BackgroundPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isWide = size.width >= 1100;
+    final w = size.width;
+    final isDesktop = w >= 1100;
+    final isTablet = w >= 800 && w < 1100;
+    final isMobile = w < 800;
     return Container(
       color: baseColor,
       child: Stack(
@@ -290,9 +293,16 @@ class _BackgroundPage extends StatelessWidget {
           Align(
             alignment: content.alignRight ? Alignment.centerRight : Alignment.centerLeft,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: isWide ? 96 : 24),
+              padding: EdgeInsets.fromLTRB(
+                isDesktop ? 96 : isTablet ? 48 : 16,
+                isDesktop ? 96 : isTablet ? 64 : 40,
+                isDesktop ? 96 : isTablet ? 48 : 16,
+                isMobile ? 40 : 64,
+              ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isWide ? 680 : 520),
+                constraints: BoxConstraints(
+                  maxWidth: isDesktop ? 760 : isTablet ? 640 : 520,
+                ),
                 child: _TitleBlock(content: content),
               ),
             ),
@@ -309,6 +319,13 @@ class _TitleBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    final bool isDesktop = w >= 1100;
+    final bool isTablet = w >= 800 && w < 1100;
+    final double titleSize = isDesktop ? 96 : isTablet ? 72 : 44;
+    final double bodySize = isDesktop ? 15 : isTablet ? 14 : 13.5;
+    final double eyebrowSize = isDesktop ? 13 : isTablet ? 12.5 : 12;
+    final double dividerWidth = isDesktop ? 120 : isTablet ? 100 : 84;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment:
@@ -318,7 +335,7 @@ class _TitleBlock extends StatelessWidget {
           content.eyebrow,
           style: GoogleFonts.inter(
             color: Colors.white.withOpacity(.85),
-            fontSize: 13,
+            fontSize: eyebrowSize,
             letterSpacing: .3,
             fontWeight: FontWeight.w500,
           ),
@@ -329,7 +346,7 @@ class _TitleBlock extends StatelessWidget {
           content.title,
           style: GoogleFonts.playfairDisplay(
             color: Colors.white,
-            fontSize: 96,
+            fontSize: titleSize,
             height: 0.98,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.5,
@@ -337,14 +354,14 @@ class _TitleBlock extends StatelessWidget {
           textAlign: content.alignRight ? TextAlign.right : TextAlign.left,
         ),
         const SizedBox(height: 12),
-        Container(width: 120, height: 2, color: Colors.white.withOpacity(.5)),
+        Container(width: dividerWidth, height: 2, color: Colors.white.withOpacity(.5)),
         const SizedBox(height: 14),
         Text(
           content.body,
           style: GoogleFonts.inter(
             color: Colors.white.withOpacity(.92),
             height: 1.6,
-            fontSize: 14,
+            fontSize: bodySize,
           ),
           textAlign: content.alignRight ? TextAlign.right : TextAlign.left,
         ),
@@ -358,14 +375,23 @@ class _TitleBlock extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.blackPurple,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 18 : isTablet ? 16 : 14,
+                  vertical: isDesktop ? 12 : isTablet ? 11 : 10,
+                ),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: () {},
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(content.cta, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                  Text(
+                    content.cta,
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w600,
+                      fontSize: isDesktop ? 14 : isTablet ? 13.5 : 13,
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   const Icon(Icons.arrow_right_alt_rounded),
                 ],
